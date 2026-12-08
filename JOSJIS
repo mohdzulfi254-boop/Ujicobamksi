@@ -1,0 +1,130 @@
+function createPhpQuizForm() {
+  // Create the form and enable Quiz mode
+  var form = FormApp.create('Intermediate PHP Programming Quiz');
+  form.setDescription('A 10-question quiz covering core PHP concepts, OOP, arrays, and PHP 8+ features.');
+  form.setIsQuiz(true);
+
+  var questions = [
+    {
+      title: '1. What is the primary difference between include and require in PHP when the target file is not found?',
+      options: [
+        { text: 'include emits a fatal error and stops execution, while require emits a warning and continues.', isCorrect: false },
+        { text: 'Both emit a fatal error and stop execution immediately.', isCorrect: false },
+        { text: 'include emits a warning (E_WARNING) and continues script execution, while require emits a fatal error (E_COMPILE_ERROR) and stops execution.', isCorrect: true },
+        { text: 'Both emit a warning and allow the script to proceed.', isCorrect: false }
+      ],
+      feedback: 'require is stricter and halts execution on failure, while include allows the script to continue.'
+    },
+    {
+      title: '2. In PHP, what happens when you use the global keyword inside a user-defined function?',
+      options: [
+        { text: 'It clones the global variable into the local function scope.', isCorrect: false },
+        { text: 'It makes the global variable read-only inside the function.', isCorrect: false },
+        { text: 'It destroys the global variable after the function exits.', isCorrect: false },
+        { text: 'It creates a local variable that is a reference to the global variable with the same name.', isCorrect: true }
+      ],
+      feedback: 'Using global $x is essentially shorthand for assigning $x = &$GLOBALS[\'x\']; inside the function.'
+    },
+    {
+      title: '3. What will be the result of combining two associative arrays using the union operator (+) in PHP ($a + $b)?',
+      options: [
+        { text: 'Key/value pairs from $a are preserved, and any keys from $b that do not exist in $a are added.', isCorrect: true },
+        { text: 'Key/value pairs from $b will always overwrite duplicate keys from $a.', isCorrect: false },
+        { text: 'It recursively merges the arrays, combining values of duplicate keys.', isCorrect: false },
+        { text: 'It throws a TypeError if any keys overlap.', isCorrect: false }
+      ],
+      feedback: 'Unlike array_merge(), the + operator gives precedence to the left-hand array and does not overwrite existing keys.'
+    },
+    {
+      title: '4. How do Arrow Functions (introduced in PHP 7.4) handle variables from the outer scope?',
+      options: [
+        { text: 'They must use the use() keyword to explicitly import outer scope variables just like anonymous functions.', isCorrect: false },
+        { text: 'They cannot access any variables outside their own parameter list.', isCorrect: false },
+        { text: 'They automatically capture variables from the outer scope by value implicitly.', isCorrect: true },
+        { text: 'They capture variables from the outer scope by reference implicitly.', isCorrect: false }
+      ],
+      feedback: 'Arrow functions (fn($x) => $x + $y) capture outer scope variables by value automatically without needing a use clause.'
+    },
+    {
+      title: '5. What is a key distinction between an abstract class and an interface in modern PHP?',
+      options: [
+        { text: 'Interfaces can store object property state, while abstract classes cannot.', isCorrect: false },
+        { text: 'Abstract classes can contain implemented methods, properties, and constructors, whereas standard interfaces only define method signatures and constants.', isCorrect: true },
+        { text: 'You can instantiate an interface directly if it has no abstract methods.', isCorrect: false },
+        { text: 'Abstract classes cannot have child classes implement them.', isCorrect: false }
+      ],
+      feedback: 'Abstract classes can provide partial implementations and hold state, whereas interfaces define a strict contract of method signatures.'
+    },
+    {
+      title: '6. What does Constructor Property Promotion (introduced in PHP 8.0) allow developers to do?',
+      options: [
+        { text: 'Automatically generate getter and setter methods for private properties.', isCorrect: false },
+        { text: 'Promote a regular method to a static constructor automatically.', isCorrect: false },
+        { text: 'Allow constructors to return a value other than void.', isCorrect: false },
+        { text: 'Combine class property declarations and constructor parameter assignments into a single definition in the constructor signature.', isCorrect: true }
+      ],
+      feedback: 'You can write public function __construct(private string $name) {} instead of declaring the property and assigning it manually.'
+    },
+    {
+      title: '7. How does the match expression in PHP 8 differ from a traditional switch statement?',
+      options: [
+        { text: 'match performs strict comparison (===), returns a value, does not require break statements, and throws an UnhandledMatchError if no branch matches and no default is provided.', isCorrect: true },
+        { text: 'match uses loose equality (==) for comparisons, whereas switch uses strict equality (===).', isCorrect: false },
+        { text: 'match can only evaluate boolean expressions.', isCorrect: false },
+        { text: 'switch can return values directly from cases while match cannot.', isCorrect: false }
+      ],
+      feedback: 'match is an expression that returns a value, uses strict typing (===), and prevents fall-through bugs.'
+    },
+    {
+      title: '8. What is the behavior of the nullsafe operator (?->) introduced in PHP 8.0?',
+      options: [
+        { text: 'It automatically initializes the object to an empty class instance if it is null.', isCorrect: false },
+        { text: 'It converts null return values into boolean false.', isCorrect: false },
+        { text: 'If the object on the left side of ?-> evaluates to null, the entire chain short-circuits and evaluates to null without throwing a fatal error.', isCorrect: true },
+        { text: 'It suppresses all database-related exceptions in the chain.', isCorrect: false }
+      ],
+      feedback: 'It cleanly prevents fatal errors when calling methods or accessing properties on a null object.'
+    },
+    {
+      title: '9. What will the following PHP 8.1+ code output? [$a, ...$b] = [1, 2, 3, 4];',
+      options: [
+        { text: '$a = 1, and $b = [2, 3, 4] (as an array containing the remaining elements).', isCorrect: true },
+        { text: '$a = 1, and $b = 4 (only the last element).', isCorrect: false },
+        { text: 'It throws a ParseError because the spread operator cannot be used on the left-hand side of array destructuring.', isCorrect: false },
+        { text: '$a = 1, and $b = 2 (only the second element).', isCorrect: false }
+      ],
+      feedback: 'The spread operator (...) inside array destructuring gathers all remaining indexed elements into a new array.'
+    },
+    {
+      title: '10. What is the purpose of PHP Attributes (introduced in PHP 8.0)?',
+      options: [
+        { text: 'To replace JSON serialization with native binary annotations.', isCorrect: false },
+        { text: 'To add structured, machine-readable metadata (annotations) to classes, methods, properties, and parameters using native syntax (#[Attribute]).', isCorrect: true },
+        { text: 'To define private methods that can be accessed globally.', isCorrect: false },
+        { text: 'To enforce strict type-hinting on dynamic variables.', isCorrect: false }
+      ],
+      feedback: 'Attributes replace DocBlock @annotations with first-class language syntax that can be reflected upon at runtime.'
+    }
+  ];
+
+  // Build each multiple choice question
+  questions.forEach(function(q) {
+    var item = form.addMultipleChoiceItem();
+    item.setTitle(q.title);
+    item.setPoints(1);
+    item.setRequired(true);
+
+    var choices = q.options.map(function(opt) {
+      return item.createChoice(opt.text, opt.isCorrect);
+    });
+    item.setChoices(choices);
+
+    var feedbackObj = FormApp.createFeedback().setText(q.feedback).build();
+    item.setFeedbackForCorrect(feedbackObj);
+    item.setFeedbackForIncorrect(feedbackObj);
+  });
+
+  Logger.log('Form created successfully!');
+  Logger.log('Edit URL: ' + form.getEditUrl());
+  Logger.log('Share/Published URL: ' + form.getPublishedUrl());
+}
